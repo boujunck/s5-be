@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Leaderboard — Technical Requirements Document</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: "base",
+    themeVariables: {
+      background: "#111111",
+      mainBkg: "#262626",
+      primaryColor: "#262626",
+      primaryTextColor: "#D4D4D4",
+      primaryBorderColor: "#525252",
+      secondaryColor: "#1a1a1a",
+      tertiaryColor: "#1a1a1a",
+      lineColor: "#818CF8",
+      textColor: "#D4D4D4",
+      fontFamily: "Inter, sans-serif",
+      fontSize: "14px",
+      actorBkg: "#262626",
+      actorBorder: "#525252",
+      actorTextColor: "#D4D4D4",
+      signalColor: "#818CF8",
+      signalTextColor: "#A3A3A3",
+      labelBoxBkgColor: "#1a1a1a",
+      labelBoxBorderColor: "#525252",
+      labelTextColor: "#D4D4D4",
+      loopTextColor: "#A3A3A3",
+      noteBkgColor: "#1a1a1a",
+      noteTextColor: "#A3A3A3",
+      noteBorderColor: "#525252",
+      activationBorderColor: "#6366F1",
+      sequenceNumberColor: "#111111",
+    },
+  });
+</script>
+<style>
+  :root {
+    --primary: #6366F1;
+    --secondary: #4338CA;
+    --tertiary: #818CF8;
+    --neutral: #111111;
+    --background: #111111;
+    --surface: #262626;
+    --surface-2: #1a1a1a;
+    --text-primary: #A3A3A3;
+    --text-secondary: #D4D4D4;
+    --border: #000000;
+    --border-soft: #525252;
+    --accent: #6366F1;
+    --radius-sm: 4px;
+    --radius-md: 6px;
+    --radius-lg: 11px;
+    --radius-xl: 16px;
+    --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --mono: "SF Mono", "Menlo", "Consolas", monospace;
+    --base: 4px;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    background: var(--background);
+    color: var(--text-primary);
+    font-family: var(--font);
+    font-size: 15px;
+    line-height: 1.65;
+    display: flex;
+    min-height: 100vh;
+  }
+
+  a { color: var(--tertiary); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  code, pre { font-family: var(--mono); }
+
+  code {
+    background: var(--surface);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-sm);
+    padding: 1px 6px;
+    font-size: 0.85em;
+    color: var(--text-secondary);
+  }
+
+  pre {
+    background: var(--surface-2);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-lg);
+    padding: 16px;
+    overflow-x: auto;
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--text-secondary);
+    box-shadow: rgba(255, 255, 255, 0.05) 0px 1px 0px 0px inset;
+  }
+  pre code { background: none; border: none; padding: 0; }
+
+  h1, h2, h3 { color: var(--text-secondary); font-weight: 500; letter-spacing: -0.01em; }
+  h2 a.anchor, h3 a.anchor { color: inherit; text-decoration: none; }
+
+  /* ---- Sidebar ---- */
+  .sidebar {
+    position: sticky;
+    top: 0;
+    align-self: flex-start;
+    height: 100vh;
+    width: 260px;
+    flex-shrink: 0;
+    background: var(--surface-2);
+    border-right: 1px solid var(--border);
+    padding: 32px 20px;
+    overflow-y: auto;
+  }
+
+  .sidebar .eyebrow {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--tertiary);
+    margin: 0 0 6px;
+  }
+
+  .sidebar h1 {
+    font-size: 20px;
+    margin: 0 0 28px;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+
+  .nav-group { margin-bottom: 22px; }
+  .nav-group .label {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #737373;
+    margin: 0 0 8px;
+    padding: 0 6px;
+  }
+
+  nav ul { list-style: none; margin: 0; padding: 0; }
+  nav li a {
+    display: block;
+    padding: 6px;
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    font-size: 13.5px;
+    transition: color 150ms ease, background-color 150ms ease;
+  }
+  nav li a:hover { color: var(--text-secondary); background: var(--surface); text-decoration: none; }
+  nav li a.active { color: var(--tertiary); background: var(--surface); }
+
+  /* ---- Main content ---- */
+  main {
+    flex: 1;
+    max-width: 860px;
+    padding: 64px 48px 128px;
+  }
+
+  header.doc-header {
+    padding: 20px 24px;
+    margin-bottom: 40px;
+    border-radius: var(--radius-xl);
+    background: linear-gradient(rgba(82, 82, 82, 0.5), rgba(38, 38, 38, 0.3), rgba(23, 23, 23, 0.5));
+  }
+  header.doc-header .inner {
+    background: var(--surface-2);
+    border-radius: 14px;
+    padding: 28px 32px;
+  }
+  header.doc-header .eyebrow {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--tertiary);
+    margin: 0 0 10px;
+  }
+  header.doc-header h1 {
+    font-size: 40px;
+    font-weight: 300;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+    margin: 0 0 12px;
+    color: var(--text-secondary);
+  }
+  header.doc-header p { margin: 0; max-width: 60ch; }
+
+  section { margin-bottom: 56px; scroll-margin-top: 32px; }
+  section h2 {
+    font-size: 22px;
+    margin: 0 0 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border-soft);
+  }
+  section h3 { font-size: 15px; color: var(--text-secondary); margin: 20px 0 8px; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 16px 20px;
+    margin: 14px 0;
+    box-shadow: rgba(255, 255, 255, 0.06) 0px 1px 0px 0px inset;
+  }
+
+  .badge {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    color: var(--tertiary);
+    border: 1px solid var(--border-soft);
+  }
+  .badge.post { color: var(--tertiary); }
+  .badge.get { color: #34d399; }
+  .badge.ws { color: #fbbf24; }
+
+  .endpoint-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .endpoint-title code { font-size: 14px; padding: 3px 8px; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0;
+    font-size: 13.5px;
+  }
+  th, td {
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  th { color: var(--text-secondary); font-weight: 500; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
+
+  ol, ul { padding-left: 22px; }
+  li { margin-bottom: 6px; }
+
+  .refs { list-style: none; padding: 0; display: grid; gap: 8px; }
+  .refs li a {
+    display: block;
+    padding: 10px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    color: var(--text-secondary);
+    font-size: 13.5px;
+  }
+  .refs li a:hover { border-color: var(--border-soft); text-decoration: none; }
+  .refs li .path { color: #737373; font-family: var(--mono); font-size: 12px; display: block; margin-top: 2px; }
+
+  @media (max-width: 860px) {
+    body { flex-direction: column; }
+    .sidebar { position: relative; height: auto; width: 100%; }
+    main { padding: 32px 20px 80px; }
+  }
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <p class="eyebrow">Technical Requirements Document</p>
+  <h1>Leaderboard</h1>
+
+  <div class="nav-group">
+    <p class="label">Document</p>
+    <nav>
+      <ul>
+        <li><a href="#overview">Overview</a></li>
+        <li><a href="#goals">Goals</a></li>
+        <li><a href="#non-goals">Non-goals</a></li>
+        <li><a href="#architecture">Architecture</a></li>
+      </ul>
+    </nav>
+  </div>
+
+  <div class="nav-group">
+    <p class="label">Design</p>
+    <nav>
+      <ul>
+        <li><a href="#api">API</a></li>
+        <li><a href="#data-model">Data model</a></li>
+        <li><a href="#execution-flow">Execution flow</a></li>
+      </ul>
+    </nav>
+  </div>
+
+  <div class="nav-group">
+    <p class="label">Notes</p>
+    <nav>
+      <ul>
+        <li><a href="#decisions">Decisions</a></li>
+        <li><a href="#tricky-parts">Tricky parts</a></li>
+        <li><a href="#improvements">Improvements</a></li>
+      </ul>
+    </nav>
+  </div>
+</aside>
+
+<main>
+  <header class="doc-header">
+    <div class="inner">
+      <p class="eyebrow">Problem 6 — Architecture</p>
+      <h1>Leaderboard Technical Requirements</h1>
+      <p>A live-ranked scoring system: a User earns Score by completing Actions, and a Leaderboard reflects the current ranking in real time.</p>
+    </div>
+  </header>
+
+  <section id="overview">
+    <h2>Overview</h2>
+    <p>This document specifies the leaderboard system's architecture, API contract, data model, and the mechanism that keeps Score trustworthy. It is a design document only — no implementation code.</p>
+  </section>
+
+  <section id="goals">
+    <h2>Goals</h2>
+    <ul>
+      <li>Score is updated exclusively as a result of a verified, genuinely-completed Action — never from a client-supplied number.</li>
+      <li>A malicious client cannot increase its own (or another User's) Score without authorization.</li>
+      <li>The Leaderboard updates live: top 10 Users by Score, plus the requesting User's own rank and Score, regardless of position.</li>
+    </ul>
+  </section>
+
+  <section id="non-goals">
+    <h2>Non-goals</h2>
+    <ul>
+      <li>Authentication / session management — assumed already established; every request carries a verified User identity.</li>
+      <li>Determining whether an Action was genuinely completed — owned entirely by the external Action Verifier.</li>
+      <li>Anti-cheat for the Action Verifier itself — it's trusted as a black box that signs truthfully.</li>
+    </ul>
+  </section>
+
+  <section id="architecture">
+    <h2>Architecture</h2>
+    <p>Relational DB is the system of record for Score; Redis holds a rebuildable, read-optimized ranking projection (<a href="#adr-0001">ADR 0001</a>) and the cross-instance fan-out channel (<a href="#adr-0002">ADR 0002</a>).</p>
+    <pre class="mermaid">
+graph TD
+    AV["Action Verifier<br/><i>external, out of scope</i>"] -->|"Completion Token"| API
+    C["Client"] -->|"HTTPS / WSS"| API["API Server(s)<br/>N instances"]
+    API <-->|"read/write"| DB[("Relational DB<br/>users, actions,<br/>consumed_completions")]
+    API -->|"ZADD / ZREVRANGE / ZREVRANK / PUBLISH"| R[("Redis<br/>ZSET — ranking<br/>Pub/Sub — fan-out")]
+    R -->|"SUBSCRIBE, every instance"| API
+    API -->|"WSS push"| C
+    </pre>
+  </section>
+
+  <section id="api">
+    <h2>API</h2>
+
+    <div class="card">
+      <div class="endpoint-title"><span class="badge post">POST</span><code>/api/leaderboard/completions</code></div>
+      <p>Credits Score for one completed Action. Header: <code>Authorization: Bearer &lt;session token&gt;</code> (validated upstream, out of scope).</p>
+      <h3>Request</h3>
+      <pre><code>{ "completionToken": "&lt;opaque signed token from the Action Verifier&gt;" }</code></pre>
+      <h3>200 Response</h3>
+      <pre><code>{ "userId": "u_123", "actionId": "a_daily_login", "pointsAwarded": 10, "newScore": 1240 }</code></pre>
+      <table>
+        <thead><tr><th>Status</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td>400</td><td>Invalid signature, expired token, or malformed payload</td></tr>
+          <tr><td>404</td><td>Unknown <code>actionId</code> (no configured point value)</td></tr>
+          <tr><td>409</td><td>This action-instance was already credited (replay)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="endpoint-title"><span class="badge get">GET</span><code>/api/leaderboard</code></div>
+      <h3>200 Response</h3>
+      <pre><code>{
+  "top": [ { "userId": "u_9", "displayName": "...", "score": 5310, "rank": 1 } /* ...10 total */ ],
+  "me": { "userId": "u_123", "score": 1240, "rank": 482 }
+}</code></pre>
+    </div>
+
+    <div class="card">
+      <div class="endpoint-title"><span class="badge ws">WS</span><code>/ws/leaderboard</code></div>
+      <p>Authenticated connection. Server pushes whenever the top 10 or the connected User's own rank/score changes:</p>
+      <pre><code>{ "type": "leaderboard.updated", "top": [ /* ... */ ], "me": { /* ... */ } }</code></pre>
+    </div>
+  </section>
+
+  <section id="data-model">
+    <h2>Data model</h2>
+    <h3>Relational (system of record)</h3>
+    <div class="card">
+      <ul>
+        <li><code>users(id, display_name, score, ...)</code></li>
+        <li><code>actions(id, name, points)</code> — server-owned point values; never trusted from a token</li>
+        <li><code>consumed_completions(action_instance_id PK, user_id, action_id, credited_at)</code> — idempotency ledger; also the audit trail for replay attempts</li>
+      </ul>
+    </div>
+    <h3>Redis</h3>
+    <div class="card">
+      <ul>
+        <li><code>ZSET leaderboard:scores</code> — member <code>userId</code>, score <code>Score</code>. A projection of <code>users.score</code>, not a second source of truth.</li>
+        <li><code>Pub/Sub leaderboard:events</code> — published on every successful credit.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="execution-flow">
+    <h2>Execution flow</h2>
+
+    <h3>Score credit</h3>
+    <pre class="mermaid">
+sequenceDiagram
+    participant C as Client
+    participant AV as Action Verifier
+    participant API as API Server
+    participant DB as Relational DB
+    participant R as Redis
+
+    C->>AV: Complete Action
+    AV-->>C: Signed Completion Token
+    C->>API: POST /api/leaderboard/completions
+    API->>API: Verify signature & expiry
+    API->>DB: Check consumed_completions
+    alt already consumed
+        API-->>C: 409 Conflict
+    else new
+        API->>DB: Insert consumed_completions,<br/>increment users.score
+        API->>R: ZINCRBY leaderboard:scores
+        API->>R: PUBLISH leaderboard:events
+        R-->>API: fan-out to all instances
+        API-->>C: WSS leaderboard.updated push
+    end
+    </pre>
+    <ol>
+      <li>Client completes an Action; the Action Verifier confirms it and issues a Completion Token (HMAC-SHA256, shared secret, ~5 min TTL; carries <code>userId</code>, <code>actionId</code>, <code>actionInstanceId</code>).</li>
+      <li>Client <code>POST</code>s the token to <code>/api/leaderboard/completions</code>.</li>
+      <li>API server verifies the signature and expiry.</li>
+      <li>API server checks <code>consumed_completions</code> for <code>actionInstanceId</code> — if present, <code>409</code>, no double-credit.</li>
+      <li>API server looks up <code>actions.points</code> for <code>actionId</code> — the server's own value, never the token's.</li>
+      <li>In one relational transaction: insert into <code>consumed_completions</code>, increment <code>users.score</code>.</li>
+      <li>API server runs <code>ZINCRBY</code> on <code>leaderboard:scores</code>.</li>
+      <li>API server <code>PUBLISH</code>es on <code>leaderboard:events</code> with the affected <code>userId</code>.</li>
+      <li>Every subscribed API server instance recomputes the top 10 and, for its own connected clients, whether their own rank changed, then pushes <code>leaderboard.updated</code> to affected clients.</li>
+    </ol>
+
+    <h3>Leaderboard fetch</h3>
+    <p><code>GET /api/leaderboard</code> reads <code>ZREVRANGE(0,9)</code> + <code>ZREVRANK(me)</code> directly from Redis — no relational read on this hot path.</p>
+  </section>
+
+  <section id="tricky-parts">
+    <h2>Comments on tricky parts</h2>
+    <ul>
+      <li><strong>Durability boundary</strong> — the relational write is what makes resubmitting a token safely idempotent. Crash before that write → nothing was credited, and retrying with the same token is a no-op turned into a normal success. Crash after it but before the Redis update → Redis is stale but recoverable, since it's rebuildable from <code>users.score</code>.</li>
+      <li><strong>Fan-out cost</strong> — don't push on every single score-changed event to every client. Recompute the top 10 once per server instance per event (not once per client), diff against what was last pushed, and only push a User's own rank/score if it actually changed for them.</li>
+      <li><strong>Point value drift</strong> — <code>actions.points</code> can change over time. A Completion Token issued before a change and redeemed after uses the current value at credit time, not a value baked into the token. Deliberate simplification — see Improvements.</li>
+      <li><strong>Redis is a projection, not a source of truth</strong> — after any Redis data loss, <code>leaderboard:scores</code> must be rebuilt from <code>users.score</code>. Not detailed here — an operational runbook concern.</li>
+    </ul>
+  </section>
+
+  <section id="improvements">
+    <h2>Improvement suggestions</h2>
+    <ul>
+      <li>Add a season/time-window dimension if the Leaderboard should reset periodically rather than being all-time cumulative.</li>
+      <li>Add pagination beyond the top 10 if requirements grow past "top 10 + me."</li>
+      <li>Embed the point value inside the signed Completion Token if exact point-in-time crediting (immune to later <code>actions.points</code> changes) becomes a requirement.</li>
+      <li>Log rejected completions (bad signature, expired, replay) for abuse-pattern detection — complements rather than replaces the token mechanism itself.</li>
+    </ul>
+  </section>
+
+  <section id="decisions">
+    <h2>Architecture decisions</h2>
+
+    <div class="card" id="adr-0001">
+      <h3>ADR 0001 — Redis sorted set as the ranking store</h3>
+      <p>The Leaderboard needs two operations on every request: top-10 by Score, and an arbitrary User's own rank. A relational store can answer both with <code>ORDER BY score DESC LIMIT 10</code> and a <code>COUNT WHERE score &gt;</code> query, but the latter degrades under write contention and isn't a native operation. A Redis sorted set (ZSET) makes both O(log N) — <code>ZREVRANGE</code> for top-10, <code>ZREVRANK</code> for any User's rank — and update-on-write is also O(log N), matching the write-heavy, read-heavy nature of a live leaderboard. User account data and Action history remain in the relational store; only the ranking itself lives in Redis, so this is a derived index, not a second source of truth for Score.</p>
+    </div>
+
+    <div class="card" id="adr-0002">
+      <h3>ADR 0002 — Redis Pub/Sub for WebSocket fan-out</h3>
+      <p>A WebSocket connection is pinned to whichever server instance accepted it. If the API server that handles a Score-crediting request pushes the update only to its own connected sockets, clients connected to a different instance never see the change — the design silently breaks the moment there's more than one instance. Rather than introduce a dedicated message bus, the server that credits a Score publishes a "score changed" event on Redis Pub/Sub; every instance subscribes and relays the event to its own connected clients. This reuses the Redis already required for the ranking store (ADR 0001) instead of adding a second piece of fan-out infrastructure.</p>
+    </div>
+
+    <div class="card" id="adr-0003">
+      <h3>ADR 0003 — Signed Completion Token instead of a client-supplied delta</h3>
+      <p>The requirement is to prevent a malicious client from increasing its own Score without authorization. A client that can supply the point delta directly can always increase it, no matter how the request is authenticated — authentication proves <em>who</em> is asking, not that the claimed Action actually happened. We instead require an external, trusted Action Verifier (out of scope — it owns the action-specific logic for "did this really happen") to issue a signed Completion Token (HMAC-SHA256, shared secret, ~5 minute TTL) naming the User, the Action, and a stable action-instance identity. The Leaderboard validates the signature, looks up the point value for that Action type itself (never trusting a value carried in the token), and credits Score exactly once per action-instance identity — tokens for an already-consumed identity are rejected, so replaying a leaked or resubmitted token cannot re-credit Score. The action-instance identity is minted by the Verifier inside the signed payload specifically so a client cannot defeat the replay check by generating a new identity per resubmission.</p>
+      <h3>Considered options</h3>
+      <ul>
+        <li><strong>Client-supplied delta</strong> — rejected: trivially forgeable regardless of authentication.</li>
+        <li><strong>Authenticated "complete this action" call with no signed proof</strong> — rejected: an authenticated client could still call it for actions it never performed; authentication alone doesn't establish the claim is true.</li>
+        <li><strong>Rate-limiting / anomaly detection on a client-supplied delta</strong> — rejected: this is abuse detection, not prevention, and the requirement is to prevent unauthorized increases.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<script>
+  const sections = [...document.querySelectorAll("main section[id]")];
+  const links = [...document.querySelectorAll(".sidebar nav a")];
+  const visible = new Map(sections.map((s) => [s.id, false]));
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => visible.set(entry.target.id, entry.isIntersecting));
+    const active = sections.find((s) => visible.get(s.id));
+    if (!active) return;
+    links.forEach((l) => l.classList.toggle("active", l.getAttribute("href") === `#${active.id}`));
+  }, { rootMargin: "-10% 0px -70% 0px" });
+
+  sections.forEach((s) => observer.observe(s));
+</script>
+
+</body>
+</html>
